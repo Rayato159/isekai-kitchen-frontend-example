@@ -1,0 +1,148 @@
+name: Frontend CI
+on:
+  pull_request:
+    branches: [develop, main, "release/**"]
+  push:
+    branches: [develop, main]
+    tags: ["release/v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm audit
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium --only-shell
+      - run: pnpm test:e2e
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: docker build --tag isekai-web:ci .
+      - run: docker run --rm --entrypoint node isekai-web:ci -e "if (process.getuid() === 0) process.exit(1); require.resolve('./server.js'); require.resolve('pino')"
+
+  infrastructure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.12.2"
+          terraform_wrapper: false
+      - name: Validate Terraform without production state and test release safeguards
+        run: |
+          set -euo pipefail
+          python3 -B infra/test_release.py
+          terraform fmt -check -recursive infra
+          for root in service dns; do
+            terraform -chdir="infra/$root" init -backend=false -input=false -lockfile=readonly
+            terraform -chdir="infra/$root" validate
+            terraform -chdir="infra/$root" test
+          done
+
+  promotion:
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.event.created && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify production PR and tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B infra/release.py gate
+
+  deploy:
+    needs: [quality, image, infrastructure, promotion]
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.event.created && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: production-web
+      cancel-in-progress: false
+    environment: production
+    permissions:
+      contents: read
+      pull-requests: read
+      id-token: write
+    env:
+      TF_IN_AUTOMATION: "true"
+      TF_VAR_project_id: ${{ vars.GCP_PROJECT_ID }}
+      TF_VAR_region: ${{ vars.GCP_REGION }}
+      TF_VAR_domain: ${{ vars.APP_DOMAIN }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.12.2"
+          terraform_wrapper: false
+      - name: Build before Google authentication
+        run: |
+          set -euo pipefail
+          [[ "$TF_VAR_project_id" =~ ^[a-z][a-z0-9-]{4,28}[a-z0-9]$ ]]
+          [[ "$TF_VAR_region" =~ ^[a-z]+-[a-z]+[0-9]+$ ]]
+          [[ "$TF_VAR_domain" =~ ^[a-z0-9.-]+$ ]]
+          docker build --tag kitchen-web:release .
+          test "$(docker image inspect --format '{{.Config.User}}' kitchen-web:release)" = "node"
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: kitchen-web-cd@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Publish immutable image and plan only this Cloud Run service
+        run: |
+          set -euo pipefail
+          registry="${TF_VAR_region}-docker.pkg.dev"
+          image="$registry/$TF_VAR_project_id/kitchen-web/web"
+          tag="$image:$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          gcloud auth configure-docker "$registry" --quiet
+          docker tag kitchen-web:release "$tag"
+          docker push "$tag"
+          TF_VAR_image="$(docker image inspect --format '{{index .RepoDigests 0}}' "$tag")"
+          [[ "$TF_VAR_image" == "$image@sha256:"* ]]
+          export TF_VAR_image
+          echo "TF_VAR_image=$TF_VAR_image" >> "$GITHUB_ENV"
+          terraform -chdir=infra/service init -input=false -lockfile=readonly -backend-config="bucket=$TF_VAR_project_id-tf-web" -backend-config=prefix=prod
+          terraform -chdir=infra/service plan -input=false -lock-timeout=120s -out="$RUNNER_TEMP/service.tfplan"
+          terraform -chdir=infra/service show -json "$RUNNER_TEMP/service.tfplan" | python3 -B infra/release.py plan
+      - name: Recheck main immediately before deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B infra/release.py gate
+      - name: Apply reviewed configuration and verify live revision
+        run: |
+          set -euo pipefail
+          terraform -chdir=infra/service apply -input=false -lock-timeout=120s "$RUNNER_TEMP/service.tfplan"
+          python3 -B infra/release.py smoke

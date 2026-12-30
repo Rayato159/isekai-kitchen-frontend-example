@@ -1,0 +1,11 @@
+.station, .row { overflow-wrap: anywhere; }
+.station:is([data-stage="pair"], [data-stage="checking"]) { max-width: 505px; }
+.station h2 { min-width: 0; }
+.station button { min-height: 48px; line-height: 1.4; padding: 10px 16px; }
+.station time { font-weight: 700; color: var(--ink); }
+.hint { color: var(--muted); font-size: 15px; margin-top: 14px; }
+.leave { margin-top: 24px; background: var(--paper); color: #942b11; }
+.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.row > div { margin-block: 0; min-width: 0; }
+.row[data-status="Active"] span { background: #bcebd8; }
+.row[data-status="Pending"] span { background: #ffebaf; }

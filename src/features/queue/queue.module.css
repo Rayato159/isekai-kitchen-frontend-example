@@ -1,0 +1,64 @@
+.panel, .ticket, .event, .target { min-width: 0; overflow-wrap: anywhere; }
+.panel { margin-top: 12px; }
+.bar, .actions, .actor { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.bar { justify-content: space-between; }
+.panel > .bar, .actor { margin-bottom: 16px; }
+.actor { font-weight: 700; color: #006858; }
+.actions button {
+  min-height: 48px;
+  padding: 8px 14px;
+  line-height: 1.4;
+  box-shadow: 1px 2px var(--ink);
+}
+.actions button:disabled { color: var(--muted); background: #eee5dc; box-shadow: none; }
+.actions svg { flex: none; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 264px), 1fr));
+  gap: 18px;
+}
+.ticket {
+  border: var(--edge);
+  border-radius: 18px;
+  padding: 16px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ticket time, .event time { font-size: 14px; font-weight: 700; }
+.badge {
+  background: #ffdf83;
+  border: var(--edge);
+  border-radius: 22px;
+  padding: 2px 10px;
+  font-size: 14px;
+  font-weight: 700;
+}
+[data-status="cooking"] .badge { background: #bcebd8; }
+[data-status="done"] .badge { background: #d5e9ff; }
+[data-status="cancelled"] .badge { background: #ffba9d; }
+.ticket h3, .event h3, .target { margin: 0; font-size: 16px; color: var(--muted); }
+.ticket strong, .event strong, .target strong { display: block; color: var(--ink); font-size: 21px; }
+.note { white-space: pre-wrap; border-radius: 10px; background: #fff0cc; padding: 10px; overflow-wrap: anywhere; }
+.ticket .actions { margin-top: auto; border-top: 2px dashed #ded0c4; padding-top: 14px; }
+.ticket .actions button:first-child { flex: 1; background: var(--coral); }
+.ticket[data-status="cooking"] .actions button:first-child { background: #bcebd8; }
+.ticket .actions button:last-child { color: #942b11; }
+.event { border-top: 2px dashed #ded0c4; margin-top: 16px; padding-top: 14px; }
+.event h3, .target { margin-top: 10px; }
+.reason {
+  width: 100%;
+  min-width: 0;
+  resize: vertical;
+  padding: 12px;
+  font: inherit;
+  font-weight: 400;
+  border: var(--edge);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.reason:focus-visible { outline: 3px solid #006858; outline-offset: 3px; }
+.reason[aria-invalid="true"] { border-color: #942b11; }

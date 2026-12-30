@@ -1,0 +1,74 @@
+.lines {
+  list-style: none;
+  max-height: min(32dvh, 290px);
+  overflow: auto;
+  margin-block: 14px;
+  padding: 0;
+}
+.lines li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 14px;
+  border-bottom: 1px dashed #ae8972;
+  padding-block: 10px;
+  overflow-wrap: anywhere;
+}
+.lines li div:first-child { flex: 1 1 115px; font-weight: 700; }
+.lines li div:nth-child(2) { text-align: right; margin-left: auto; }
+.lines li span { display: block; color: var(--muted); font-size: 14px; font-weight: 500; }
+.lines li p { width: 100%; white-space: pre-wrap; }
+.lines li[data-status="cancelled"] bdi:first-child { text-decoration: line-through; }
+.lines li[data-status="cancelled"] p bdi { text-decoration: none; color: #942b11; }
+.amounts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  align-items: center;
+  gap: 5px 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #fff0c5;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.amounts dd { text-align: right; font-weight: 700; margin: 0; }
+.amounts :is(dt, dd):nth-last-child(-n+2) { font-size: clamp(18px, 4.5vw, 23px); font-weight: 700; }
+.methods {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  min-width: 0;
+  border: 0;
+  gap: 10px;
+  padding: 0;
+  margin-top: 18px;
+  font-weight: 700;
+}
+.methods legend { margin-bottom: 8px; }
+.methods label {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 6px 12px;
+  gap: 10px;
+  border: var(--edge);
+  border-radius: 14px;
+  cursor: pointer;
+}
+.methods:disabled { opacity: .66; }
+.methods input { accent-color: #006858; width: 20px; height: 20px; flex: none; }
+.methods label:has(:checked) { background: #bef1da; }
+.methods label:has(:focus-visible) { outline: 3px solid #006858; outline-offset: 3px; }
+.result {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  margin-top: 20px;
+  padding: 20px;
+  background: #dbf6e9;
+  border-radius: 18px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.result svg { width: 30px; height: 30px; }
+.result strong { font-size: 22px; }
+.wait[role] { font-weight: 700; color: #854116; }

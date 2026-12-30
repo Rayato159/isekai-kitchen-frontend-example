@@ -1,0 +1,5 @@
+project_id = "REPLACE_WITH_PROJECT_ID"
+region     = "us-central1"
+domain     = "kitchen.example"
+# One-time administrator setup. Tag CD supplies the application digest instead.
+image = "us-docker.pkg.dev/cloudrun/container/hello@sha256:REPLACE_WITH_VERIFIED_DIGEST"

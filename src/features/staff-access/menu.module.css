@@ -1,0 +1,71 @@
+.menu { margin-top: 32px; }
+.menu h2 { font: 700 clamp(25px, 3vw, 31px)/1.35 var(--hand); }
+.menu p { color: var(--muted); margin-top: 6px; }
+.group { margin-top: 22px; }
+.group h3 {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 18px;
+  margin: 0 0 12px;
+}
+.group h3::after { content: ""; flex: 1; border-top: 2px dashed #d6b7a1; }
+.links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.links button {
+  justify-content: flex-start;
+  padding: 14px;
+  gap: 12px;
+  min-height: 82px;
+  text-align: left;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  font-size: 17px;
+}
+.links button > svg { margin-left: auto; flex: none; width: 18px; }
+.links button span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 44px;
+  width: 44px;
+  border-radius: 14px;
+  background: #ffdf83;
+  border: var(--edge);
+}
+.links button:is([data-section="catalog"], [data-section="audit"], [data-section="history"]) span { background: #bcebd8; }
+.links button:is([data-section="sales"], [data-section="accounts"]) span { background: #e2ddff; }
+.links button:is([data-section="store"], [data-section="kitchen"]) span { background: #ffaf97; }
+@media (hover: hover) {
+  .links button:enabled:hover { background: #fff0d8; transform: translateY(-3px); }
+  .retry:hover { background: #ffad8a; }
+}
+.menu .warning { color: #8b2f0f; margin-top: 14px; }
+.retry { padding: 8px 24px; background: var(--coral); box-shadow: 2px 3px var(--ink); margin-top: 14px; }
+@media (max-width: 980px) {
+  .links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .menu { margin-top: 24px; }
+  .group { margin-top: 18px; }
+  .links { gap: 12px; }
+  .links button { position: relative; align-items: flex-start; flex-direction: column; font-size: 16px; gap: 8px; padding: 12px; }
+  .links button span { height: 39px; width: 39px; border-radius: 12px; }
+  .links button > svg { position: absolute; top: 20px; right: 12px; }
+}
+.devices {
+  display: inline-flex;
+  margin-top: 24px;
+  min-height: 48px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 18px;
+  color: var(--ink);
+  background: #bcebd8;
+  border: var(--edge);
+  border-radius: 24px;
+  box-shadow: 2px 3px var(--ink);
+  text-decoration: none;
+  font-weight: 700;
+}
+.devices:hover { background: #ffd982; }
+ .devices:focus-visible { outline: 3px solid #006858; outline-offset: 3px; }

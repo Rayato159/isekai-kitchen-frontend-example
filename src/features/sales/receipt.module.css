@@ -1,0 +1,40 @@
+.paper {
+  margin-top: 18px;
+  border: 1px dashed #806959;
+  background: white;
+  padding: 16px;
+  font-size: 15px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.paper header { display: grid; gap: 3px; text-align: center; background: transparent; position: static; border: 0; }
+.paper footer { display: block; margin: 0; font: inherit; color: inherit; }
+.paper header strong { font: bold 21px var(--hand); }
+.paper ul { list-style: none; margin: 12px 0; padding: 8px 0; border-block: 1px dashed currentColor; }
+.paper li { padding-block: 4px; break-inside: avoid; }
+.paper li div, .paper footer div { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.paper footer strong { display: block; text-align: center; margin-top: 12px; }
+.paper header, .paper footer { break-inside: avoid; }
+.printer { display: none; }
+@media print {
+  :global(html):has(.printer), :global(body):has(.printer) {
+    overflow: visible !important;
+    background: white;
+    height: auto;
+    margin: 0;
+    padding: 0;
+  }
+  :global(body):has(.printer) > :not(.printer),
+  :global(body):has(.printer) dialog,
+  :global(body):has(.printer) dialog::backdrop { display: none !important; }
+  .printer { display: block; color: black; }
+  .paper {
+    width: min(72mm, 100%);
+    font-size: 10pt;
+    padding: 0;
+    margin: 0 auto;
+    border: none;
+  }
+  .paper + .paper { break-before: page; }
+}

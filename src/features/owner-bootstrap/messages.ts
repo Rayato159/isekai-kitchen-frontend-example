@@ -1,0 +1,41 @@
+import type { Language } from "../../shared/language";
+import type { Notice } from "./enrollment";
+
+export const messages: Record<Language, Record<Notice, string>> = {
+  th: {
+    invalid: "ตรวจรหัสตั้งค่า ชื่อผู้ใช้ และรหัสผ่านอีกครั้ง",
+    username: "ชื่อผู้ใช้ต้องมี 3–64 ตัว ใช้ได้เฉพาะ A–Z, a–z, 0–9 หรือ . _ -",
+    password: "ใช้รหัสผ่าน 15–128 ตัวอักษร ห้ามซ้ำกับชื่อผู้ใช้ ใช้แต่ช่องว่าง หรือมีอักขระควบคุม",
+    mismatch: "รหัสผ่านไม่ตรงกัน กรอกอีกครั้งโดยเว้นวรรคให้ตรงกันด้วย",
+    used: "ใช้รหัสนี้ไปแล้ว ให้กลับไปที่เบราว์เซอร์เดิม หรือติดต่อผู้ติดตั้ง",
+    expired: "หมดเวลาแล้ว ขอรหัสตั้งค่าใหม่จากผู้ติดตั้ง",
+    revoked: "ผู้ติดตั้งยกเลิกรหัสนี้แล้ว กรุณาขอรหัสใหม่",
+    invalid_session: "เซสชันลงทะเบียนสิ้นสุดแล้ว ตรวจสอบสถานะกับผู้ติดตั้ง",
+    unavailable: "เชื่อมต่อไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง",
+    forbidden: "โปรดเปิดหน้าตั้งค่าจากเว็บไซต์ที่ผู้ติดตั้งแจ้งโดยตรง",
+    invalid_credential: "ตรวจสอบ Passkey ไม่สำเร็จ ลองสร้าง Passkey ใหม่และยืนยันให้ทันเวลา",
+    unsupported: "ใช้เบราว์เซอร์รุ่นล่าสุดที่รองรับ Passkey บนเว็บไซต์ที่ปลอดภัย",
+    interrupted: "ยังไม่ได้รับผลยืนยัน Passkey ลองอีกครั้งและยืนยันบนอุปกรณ์ภายใน 2 นาที",
+    device: "เบราว์เซอร์สร้าง Passkey ไม่สำเร็จ ตรวจการตั้งค่าอุปกรณ์แล้วลองอีกครั้ง",
+    duplicate: "มี Passkey นี้แล้ว ลองรีเฟรชเพื่อตรวจสถานะก่อนลงทะเบียนใหม่",
+    conflict: "ขั้นตอนเปลี่ยนไปแล้ว กำลังตรวจสอบสถานะล่าสุด",
+  },
+  en: {
+    invalid: "Check your setup code, username and recovery password.",
+    username: "Use 3–64 characters for your username. Choose from A–Z, a–z, 0–9 or . _ -",
+    password: "Use 15–128 characters. Avoid control characters, spaces alone or your username.",
+    mismatch: "Your passwords do not match. Check the spacing and try again.",
+    used: "This code was already used. Return to the original browser or contact the installer.",
+    expired: "Time is up. Ask the installer for a new setup code.",
+    revoked: "The installer revoked this code. Ask for a new one.",
+    invalid_session: "Your enrollment session ended. Check the account status with the installer.",
+    unavailable: "Could not connect. Check your connection and try again.",
+    forbidden: "Open the setup page directly on the site your installer provided.",
+    invalid_credential: "Could not verify that passkey. Try again and confirm before the deadline.",
+    unsupported: "Use an up-to-date browser with passkey support on a secure site.",
+    interrupted: "Passkey confirmation did not reach this browser. Try again and confirm on your device within 2 minutes.",
+    device: "Your browser could not create a passkey. Check your device settings and try again.",
+    duplicate: "This passkey is already registered. Refresh to check your progress before trying again.",
+    conflict: "This step has changed. Checking your progress.",
+  },
+};

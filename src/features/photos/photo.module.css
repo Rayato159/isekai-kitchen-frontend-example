@@ -1,0 +1,47 @@
+.section { margin-top: 18px; border-top: 1px solid #cfae95; padding-top: 16px; }
+.section h3 { font-size: 17px; }
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 4fr);
+  gap: 16px;
+  align-items: center;
+  margin-block: 10px;
+}
+.controls { display: grid; gap: 10px; min-width: 0; }
+.controls button { font-size: 15px; min-height: 44px; padding: 4px 12px; }
+.controls [data-action="remove-photo"] { color: #962908; }
+.frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.5;
+  border: var(--edge);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #ffe6ca;
+}
+.frame > span { border: none; }
+.picker {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: 2px dashed currentColor;
+  border-radius: 14px;
+  color: var(--ink);
+  background: #ffdf83;
+  min-height: 46px;
+  font-weight: bold;
+}
+.picker:focus-within { outline: 3px solid #006858; outline-offset: 3px; }
+.picker:has(:disabled) { opacity: .6; }
+.picker input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+@media (max-width: 465px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .frame { max-width: 230px; justify-self: center; }
+}
